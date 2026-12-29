@@ -1,78 +1,331 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- Top 3 persistent tabs -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="horizontal">
 
         <Button
-            android:id="@+id/btnPickVideo"
-            android:layout_width="match_parent"
+            android:id="@+id/tabExtract"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Pick Video" />
-
-        <TextView
-            android:id="@+id/txtSelectedFile"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="No video selected" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Noise Reduction" />
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderNoise"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:valueFrom="0"
-            android:valueTo="100" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="EQ Bass / Treble" />
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderEq"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:valueFrom="-12"
-            android:valueTo="12" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Compression" />
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderComp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:valueFrom="0"
-            android:valueTo="100" />
+            android:layout_weight="1"
+            android:text="Extract" />
 
         <Button
-            android:id="@+id/btnProcessRemux"
-            android:layout_width="match_parent"
+            android:id="@+id/tabEdit"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Extract, Edit &amp; Remux" />
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="edit" />
 
-        <TextView
-            android:id="@+id/txtStatus"
-            android:layout_width="match_parent"
+        <Button
+            android:id="@+id/tabRemux"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Idle" />
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="re-mux" />
     </LinearLayout>
-</ScrollView>
+
+    <!-- Undo / Redo bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnUndo"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Undo" />
+
+        <Button
+            android:id="@+id/btnRedo"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="Redo" />
+    </LinearLayout>
+
+    <!-- Middle workspace -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- TAB 1: EXTRACT -->
+            <LinearLayout
+                android:id="@+id/panelExtract"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtVideoPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:background="#222222"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:text="Video preview area (no video picked)"
+                    android:textColor="#FFFFFF" />
+
+                <TextView
+                    android:id="@+id/txtExtractedFile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="No audio extracted yet" />
+            </LinearLayout>
+
+            <!-- TAB 2: EDIT -->
+            <LinearLayout
+                android:id="@+id/panelEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnGroupReduction"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="reduction &amp; removal" />
+
+                    <Button
+                        android:id="@+id/btnGroupCompEq"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Compression &amp; EQ" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtActiveAudio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textStyle="bold"
+                    android:text="Extracted file name: none" />
+
+                <!-- Reduction & removal sub-menu -->
+                <LinearLayout
+                    android:id="@+id/subReductionMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnToolNoiseReduction"
+                            style="?attr/materialButtonTonalButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Noise Reduction" />
+
+                        <Button
+                            android:id="@+id/btnToolClickRemoval"
+                            style="?attr/materialButtonTonalButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="Click/Pop Removal" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtToolDetails"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Select Noise Reduction or Click/Pop Removal." />
+
+                    <com.google.android.material.slider.RangeSlider
+                        android:id="@+id/noiseProfileRange"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:valueFrom="0"
+                        android:valueTo="100"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/sliderNoiseStrength"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:valueFrom="0"
+                        android:valueTo="100"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnSampleNoise"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Sample"
+                            android:visibility="gone" />
+
+                        <Button
+                            android:id="@+id/btnSelectAgain"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Select again"
+                            android:visibility="gone" />
+
+                        <Button
+                            android:id="@+id/btnFullClip"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:text="Full clip"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/progressEdit"
+                        style="?android:attr/Widget.ProgressBar.Horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:max="100"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Compression & EQ sub-menu -->
+                <LinearLayout
+                    android:id="@+id/subCompEqMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/btnOptEq"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Equalizer (Full Spectrum)" />
+
+                    <Button
+                        android:id="@+id/btnOptDeEsser"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="De-esser" />
+
+                    <Button
+                        android:id="@+id/btnOptCompressor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Compressor" />
+
+                    <Button
+                        android:id="@+id/btnOptNormalizer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Normalizer (YouTube -14 LUFS)" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- TAB 3: RE-MUX -->
+            <LinearLayout
+                android:id="@+id/panelRemux"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txtRemuxSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="A/B Preview before muxing"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnPlayOriginal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Play Video (Original Audio)" />
+
+                <Button
+                    android:id="@+id/btnPlayEdited"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Play Edited Audio Track" />
+
+                <ProgressBar
+                    android:id="@+id/progressRemux"
+                    style="?android:attr/Widget.ProgressBar.Horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:max="100"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Bottom primary action bar -->
+    <Button
+        android:id="@+id/btnPrimaryAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Pick video" />
+
+    <Button
+        android:id="@+id/btnSecondaryAction"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/txtStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Ready" />
+</LinearLayout>
