@@ -150,7 +150,7 @@
 
                         <Button
                             android:id="@+id/btnToolNoiseReduction"
-                            style="?attr/materialButtonTonalButton"
+                            style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -158,7 +158,7 @@
 
                         <Button
                             android:id="@+id/btnToolClickRemoval"
-                            style="?attr/materialButtonTonalButton"
+                            style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
@@ -223,7 +223,7 @@
 
                     <ProgressBar
                         android:id="@+id/progressEdit"
-                        style="?android:attr/Widget.ProgressBar.Horizontal"
+                        style="@android:style/Widget.ProgressBar.Horizontal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -297,7 +297,7 @@
 
                 <ProgressBar
                     android:id="@+id/progressRemux"
-                    style="?android:attr/Widget.ProgressBar.Horizontal"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
