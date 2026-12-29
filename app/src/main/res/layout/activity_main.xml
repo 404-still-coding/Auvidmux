@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="edit" />
+            android:text="Edit" />
 
         <Button
             android:id="@+id/tabRemux"
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="re-mux" />
+            android:text="Re-mux" />
     </LinearLayout>
 
     <!-- Undo / Redo bar -->
@@ -116,7 +116,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="reduction &amp; removal" />
+                        android:text="Reduction &amp; removal" />
 
                     <Button
                         android:id="@+id/btnGroupCompEq"
