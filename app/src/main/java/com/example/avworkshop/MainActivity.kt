@@ -24,17 +24,19 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val root = findViewById<View>(android.R.id.content).getChildAt(0)
+                val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
         val basePad = (16 * resources.displayMetrics.density).roundToInt()
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(
-                basePad + bars.left,
-                basePad + bars.top,
-                basePad + bars.right,
-                basePad + bars.bottom
-            )
-            insets
+        if (root != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                view.setPadding(
+                    basePad + bars.left,
+                    basePad + bars.top,
+                    basePad + bars.right,
+                    basePad + bars.bottom
+                )
+                insets
+            }
         }
 
         findViewById<Button>(R.id.btnPickVideo).setOnClickListener {
