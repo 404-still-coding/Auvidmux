@@ -1,0 +1,40 @@
+package com.example.avworkshop
+
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Button
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.slider.Slider
+
+class MainActivity : AppCompatActivity() {
+    private var selectedVideoUri: Uri? = null
+
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        selectedVideoUri = uri
+        findViewById<TextView>(R.id.txtSelectedFile).text = uri?.toString() ?: "No video selected"
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        findViewById<Button>(R.id.btnPickVideo).setOnClickListener {
+            pickVideo.launch("video/*")
+        }
+
+        findViewById<Button>(R.id.btnProcessRemux).setOnClickListener {
+            val noise = findViewById<Slider>(R.id.sliderNoise).value
+            val eq = findViewById<Slider>(R.id.sliderEq).value
+            val comp = findViewById<Slider>(R.id.sliderComp).value
+            val status = findViewById<TextView>(R.id.txtStatus)
+
+            if (selectedVideoUri == null) {
+                status.text = "Pick a video first."
+                return@setOnClickListener
+            }
+            status.text = "Queued DSP (noise=$noise, eq=$eq, comp=$comp) -> wire FFmpeg/Media3 next"
+        }
+    }
+}
