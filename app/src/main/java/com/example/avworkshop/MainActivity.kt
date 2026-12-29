@@ -4,56 +4,473 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.slider.RangeSlider
 import com.google.android.material.slider.Slider
+import java.io.File
+import java.io.FileOutputStream
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
+
+    private data class ProjectSnapshot(
+        val label: String,
+        val tab: Int,
+        val videoUri: String?,
+        val cachedVideoPath: String?,
+        val extractedWavPath: String?,
+        val activeAudioPath: String?,
+        val noiseSampled: Boolean,
+        val fullClipSelected: Boolean,
+        val editPending: Boolean,
+        val editCompleted: Boolean
+    )
+
+    private val undoStack = ArrayDeque<ProjectSnapshot>()
+    private val redoStack = ArrayDeque<ProjectSnapshot>()
+
+    private var currentTab = 0 // 0 = Extract, 1 = Edit, 2 = Remux
     private var selectedVideoUri: Uri? = null
+    private var cachedVideoPath: String? = null
+    private var extractedWavPath: String? = null
+    private var activeAudioPath: String? = null
+    private var noiseSampled = false
+    private var fullClipSelected = false
+    private var editPending = false
+    private var editCompleted = false
+    private var activeReductionTool = "noise" // "noise" or "click"
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        recordUndo("Pick video")
         selectedVideoUri = uri
-        findViewById<TextView>(R.id.txtSelectedFile).text = uri?.toString() ?: "No video selected"
+        cachedVideoPath = null
+        extractedWavPath = null
+        activeAudioPath = null
+        editCompleted = false
+        txtVideoPreview.text = "Selected video:\n$uri"
+        txtStatus.text = "Video selected. Tap Extract."
+        refreshUi()
     }
+
+    private lateinit var panelExtract: LinearLayout
+    private lateinit var panelEdit: LinearLayout
+    private lateinit var panelRemux: LinearLayout
+    private lateinit var subReductionMenu: LinearLayout
+    private lateinit var subCompEqMenu: LinearLayout
+
+    private lateinit var txtVideoPreview: TextView
+    private lateinit var txtExtractedFile: TextView
+    private lateinit var txtActiveAudio: TextView
+    private lateinit var txtToolDetails: TextView
+    private lateinit var txtRemuxSummary: TextView
+    private lateinit var txtStatus: TextView
+
+    private lateinit var noiseProfileRange: RangeSlider
+    private lateinit var sliderNoiseStrength: Slider
+    private lateinit var btnSampleNoise: Button
+    private lateinit var btnSelectAgain: Button
+    private lateinit var btnFullClip: Button
+    private lateinit var progressEdit: ProgressBar
+    private lateinit var progressRemux: ProgressBar
+
+    private lateinit var btnPrimaryAction: Button
+    private lateinit var btnSecondaryAction: Button
+    private lateinit var btnUndo: Button
+    private lateinit var btnRedo: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-                val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
+        val root = findViewById<View>(R.id.rootContainer)
         val basePad = (16 * resources.displayMetrics.density).roundToInt()
-        if (root != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                view.setPadding(
-                    basePad + bars.left,
-                    basePad + bars.top,
-                    basePad + bars.right,
-                    basePad + bars.bottom
-                )
-                insets
-            }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                basePad + bars.left,
+                basePad + bars.top,
+                basePad + bars.right,
+                basePad + bars.bottom
+            )
+            insets
         }
 
-        findViewById<Button>(R.id.btnPickVideo).setOnClickListener {
-            pickVideo.launch("video/*")
+        bindViews()
+        wireEvents()
+        refreshUi()
+    }
+
+    private fun bindViews() {
+        panelExtract = findViewById(R.id.panelExtract)
+        panelEdit = findViewById(R.id.panelEdit)
+        panelRemux = findViewById(R.id.panelRemux)
+        subReductionMenu = findViewById(R.id.subReductionMenu)
+        subCompEqMenu = findViewById(R.id.subCompEqMenu)
+
+        txtVideoPreview = findViewById(R.id.txtVideoPreview)
+        txtExtractedFile = findViewById(R.id.txtExtractedFile)
+        txtActiveAudio = findViewById(R.id.txtActiveAudio)
+        txtToolDetails = findViewById(R.id.txtToolDetails)
+        txtRemuxSummary = findViewById(R.id.txtRemuxSummary)
+        txtStatus = findViewById(R.id.txtStatus)
+
+        noiseProfileRange = findViewById(R.id.noiseProfileRange)
+        noiseProfileRange.setValues(10f, 30f)
+        sliderNoiseStrength = findViewById(R.id.sliderNoiseStrength)
+        sliderNoiseStrength.value = 50f
+
+        btnSampleNoise = findViewById(R.id.btnSampleNoise)
+        btnSelectAgain = findViewById(R.id.btnSelectAgain)
+        btnFullClip = findViewById(R.id.btnFullClip)
+        progressEdit = findViewById(R.id.progressEdit)
+        progressRemux = findViewById(R.id.progressRemux)
+
+        btnPrimaryAction = findViewById(R.id.btnPrimaryAction)
+        btnSecondaryAction = findViewById(R.id.btnSecondaryAction)
+        btnUndo = findViewById(R.id.btnUndo)
+        btnRedo = findViewById(R.id.btnRedo)
+    }
+
+    private fun wireEvents() {
+        findViewById<Button>(R.id.tabExtract).setOnClickListener { switchTab(0) }
+        findViewById<Button>(R.id.tabEdit).setOnClickListener { switchTab(1) }
+        findViewById<Button>(R.id.tabRemux).setOnClickListener { switchTab(2) }
+
+        btnUndo.setOnClickListener { performUndo() }
+        btnRedo.setOnClickListener { performRedo() }
+
+        findViewById<Button>(R.id.btnGroupReduction).setOnClickListener {
+            subReductionMenu.visibility = View.VISIBLE
+            subCompEqMenu.visibility = View.GONE
+            refreshUi()
         }
 
-        findViewById<Button>(R.id.btnProcessRemux).setOnClickListener {
-            val noise = findViewById<Slider>(R.id.sliderNoise).value
-            val eq = findViewById<Slider>(R.id.sliderEq).value
-            val comp = findViewById<Slider>(R.id.sliderComp).value
-            val status = findViewById<TextView>(R.id.txtStatus)
+        findViewById<Button>(R.id.btnGroupCompEq).setOnClickListener {
+            subReductionMenu.visibility = View.GONE
+            subCompEqMenu.visibility = View.VISIBLE
+            refreshUi()
+        }
 
-            if (selectedVideoUri == null) {
-                status.text = "Pick a video first."
-                return@setOnClickListener
+        findViewById<Button>(R.id.btnToolNoiseReduction).setOnClickListener {
+            activeReductionTool = "noise"
+            noiseSampled = false
+            fullClipSelected = false
+            noiseProfileRange.visibility = View.VISIBLE
+            sliderNoiseStrength.visibility = View.GONE
+            btnSampleNoise.visibility = View.VISIBLE
+            btnSelectAgain.visibility = View.GONE
+            btnFullClip.visibility = View.GONE
+            txtToolDetails.text = "Slide left/right handles to mark a silent profile, then tap Sample."
+            refreshUi()
+        }
+
+        findViewById<Button>(R.id.btnToolClickRemoval).setOnClickListener {
+            activeReductionTool = "click"
+            noiseProfileRange.visibility = View.GONE
+            sliderNoiseStrength.visibility = View.VISIBLE
+            btnSampleNoise.visibility = View.GONE
+            btnSelectAgain.visibility = View.GONE
+            btnFullClip.visibility = View.GONE
+            txtToolDetails.text = "Click/Pop removal ready. Adjust sensitivity and tap Apply."
+            editPending = true
+            refreshUi()
+        }
+
+        btnSampleNoise.setOnClickListener {
+            recordUndo("Sample noise profile")
+            noiseSampled = true
+            btnSampleNoise.visibility = View.GONE
+            btnSelectAgain.visibility = View.VISIBLE
+            btnFullClip.visibility = View.VISIBLE
+            txtToolDetails.text = "Noise profile sampled (${noiseProfileRange.values}). Tap Select again or Full clip."
+            refreshUi()
+        }
+
+        btnSelectAgain.setOnClickListener {
+            recordUndo("Reset noise profile selection")
+            noiseSampled = false
+            fullClipSelected = false
+            sliderNoiseStrength.visibility = View.GONE
+            btnSampleNoise.visibility = View.VISIBLE
+            btnSelectAgain.visibility = View.GONE
+            btnFullClip.visibility = View.GONE
+            txtToolDetails.text = "Selection reset. Slide handles and tap Sample."
+            refreshUi()
+        }
+
+        btnFullClip.setOnClickListener {
+            recordUndo("Select full clip for noise reduction")
+            fullClipSelected = true
+            btnSelectAgain.visibility = View.GONE
+            btnFullClip.visibility = View.GONE
+            sliderNoiseStrength.visibility = View.VISIBLE
+            txtToolDetails.text = "Full clip highlighted (noise reduction mode). Set strength and tap Clear noise."
+            refreshUi()
+        }
+
+        findViewById<Button>(R.id.btnOptEq).setOnClickListener {
+            markEditPending("Equalizer adjusted")
+        }
+        findViewById<Button>(R.id.btnOptDeEsser).setOnClickListener {
+            markEditPending("De-esser adjusted")
+        }
+        findViewById<Button>(R.id.btnOptCompressor).setOnClickListener {
+            markEditPending("Compressor adjusted")
+        }
+        findViewById<Button>(R.id.btnOptNormalizer).setOnClickListener {
+            markEditPending("Normalizer set to YouTube -14 LUFS")
+        }
+
+        findViewById<Button>(R.id.btnPlayOriginal).setOnClickListener {
+            txtStatus.text = "Previewing original video audio (wire MediaPlayer/ExoPlayer next)."
+        }
+        findViewById<Button>(R.id.btnPlayEdited).setOnClickListener {
+            txtStatus.text = "Previewing edited audio: ${activeAudioPath ?: "none"}"
+        }
+
+        btnPrimaryAction.setOnClickListener { onPrimaryActionClicked() }
+        btnSecondaryAction.setOnClickListener { onSecondaryActionClicked() }
+    }
+
+    private fun markEditPending(msg: String) {
+        editPending = true
+        txtStatus.text = "$msg — tap Apply or Continue to remux."
+        refreshUi()
+    }
+
+    private fun onPrimaryActionClicked() {
+        when (currentTab) {
+            0 -> {
+                if (selectedVideoUri == null) {
+                    pickVideo.launch("video/*")
+                } else if (extractedWavPath == null) {
+                    runCacheAndExtractStub()
+                } else {
+                    switchTab(1)
+                }
             }
-            status.text = "Queued DSP (noise=$noise, eq=$eq, comp=$comp) -> wire FFmpeg/Media3 next"
+            1 -> {
+                if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected && !editCompleted) {
+                    runSimulatedProgress(progressEdit, "Clear noise") {
+                        recordUndo("Clear noise")
+                        val out = File(cacheDir, "edited_nr_${System.currentTimeMillis()}.wav")
+                        out.writeText("placeholder-nr-wav")
+                        activeAudioPath = out.absolutePath
+                        sliderNoiseStrength.visibility = View.GONE
+                        editCompleted = true
+                        editPending = false
+                        txtStatus.text = "Noise reduced -> ${out.name}"
+                    }
+                } else if (editPending || subCompEqMenu.visibility == View.VISIBLE || activeReductionTool == "click") {
+                    runSimulatedProgress(progressEdit, "Apply audio edit") {
+                        recordUndo("Apply DSP edit")
+                        val out = File(cacheDir, "edited_dsp_${System.currentTimeMillis()}.wav")
+                        out.writeText("placeholder-dsp-wav")
+                        activeAudioPath = out.absolutePath
+                        editPending = false
+                        editCompleted = true
+                        txtStatus.text = "Applied edit -> ${out.name}"
+                    }
+                } else {
+                    txtStatus.text = "Choose a reduction/removal or Compression & EQ option, or tap Continue to remux."
+                }
+            }
+            2 -> {
+                runSimulatedProgress(progressRemux, "Re-mux") {
+                    recordUndo("Re-mux video")
+                    val muxed = File(cacheDir, "remuxed_${System.currentTimeMillis()}.mp4")
+                    muxed.writeText("placeholder-remuxed-mp4")
+                    txtStatus.text = "Remuxed (stub) -> ${muxed.name}"
+                }
+            }
+        }
+    }
+
+    private fun onSecondaryActionClicked() {
+        when (currentTab) {
+            1 -> {
+                if (editCompleted) {
+                    val saved = File(getExternalFilesDir(null) ?: cacheDir, "saved_${System.currentTimeMillis()}.wav")
+                    saved.writeText("saved-audio-placeholder")
+                    txtStatus.text = "Saved audio to ${saved.absolutePath}"
+                } else {
+                    switchTab(2)
+                }
+            }
+        }
+    }
+
+    private fun runCacheAndExtractStub() {
+        val uri = selectedVideoUri ?: return
+        btnPrimaryAction.isEnabled = false
+        txtStatus.text = "Caching video & extracting WAV..."
+
+        Thread {
+            try {
+                val inputFile = File(cacheDir, "input_video.mp4")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    FileOutputStream(inputFile).use { output -> input.copyTo(output) }
+                } ?: throw IllegalStateException("Cannot open video URI")
+
+                val shortId = Integer.toHexString(uri.toString().hashCode())
+                val wavFile = File(cacheDir, "extracted_$shortId.wav")
+                wavFile.writeText("wav-stub-from-${inputFile.length()}")
+
+                runOnUiThread {
+                    recordUndo("Extract audio")
+                    cachedVideoPath = inputFile.absolutePath
+                    extractedWavPath = wavFile.absolutePath
+                    activeAudioPath = wavFile.absolutePath
+                    txtExtractedFile.text = "extracted ${wavFile.name}"
+                    txtStatus.text = "Extracted ${wavFile.name} (stub). Tap Go to edit."
+                    btnPrimaryAction.isEnabled = true
+                    refreshUi()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    txtStatus.text = "Extract failed: ${e.message}"
+                    btnPrimaryAction.isEnabled = true
+                }
+            }
+        }.start()
+    }
+
+    private fun runSimulatedProgress(bar: ProgressBar, label: String, onDone: () -> Unit) {
+        bar.visibility = View.VISIBLE
+        bar.progress = 0
+        btnPrimaryAction.isEnabled = false
+        btnSecondaryAction.isEnabled = false
+
+        Thread {
+            for (p in 20..100 step 20) {
+                Thread.sleep(120)
+                runOnUiThread {
+                    bar.progress = p
+                    txtStatus.text = "$label: $p%"
+                }
+            }
+            runOnUiThread {
+                onDone()
+                bar.visibility = View.GONE
+                btnPrimaryAction.isEnabled = true
+                btnSecondaryAction.isEnabled = true
+                refreshUi()
+            }
+        }.start()
+    }
+
+    private fun switchTab(tab: Int) {
+        currentTab = tab
+        refreshUi()
+    }
+
+    private fun snapshot(label: String) = ProjectSnapshot(
+        label = label,
+        tab = currentTab,
+        videoUri = selectedVideoUri?.toString(),
+        cachedVideoPath = cachedVideoPath,
+        extractedWavPath = extractedWavPath,
+        activeAudioPath = activeAudioPath,
+        noiseSampled = noiseSampled,
+        fullClipSelected = fullClipSelected,
+        editPending = editPending,
+        editCompleted = editCompleted
+    )
+
+    private fun applySnapshot(s: ProjectSnapshot) {
+        currentTab = s.tab
+        selectedVideoUri = s.videoUri?.let(Uri::parse)
+        cachedVideoPath = s.cachedVideoPath
+        extractedWavPath = s.extractedWavPath
+        activeAudioPath = s.activeAudioPath
+        noiseSampled = s.noiseSampled
+        fullClipSelected = s.fullClipSelected
+        editPending = s.editPending
+        editCompleted = s.editCompleted
+        refreshUi()
+    }
+
+    private fun recordUndo(label: String) {
+        undoStack.addLast(snapshot(label))
+        redoStack.clear()
+    }
+
+    private fun performUndo() {
+        if (undoStack.isEmpty()) {
+            Toast.makeText(this, "Nothing to undo", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val prev = undoStack.removeLast()
+        redoStack.addLast(snapshot(prev.label))
+        applySnapshot(prev)
+        Toast.makeText(this, "Reverted: ${prev.label}", Toast.LENGTH_SHORT).show()
+        txtStatus.text = "Reverted: ${prev.label}"
+    }
+
+    private fun performRedo() {
+        if (redoStack.isEmpty()) {
+            Toast.makeText(this, "Nothing to redo", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val next = redoStack.removeLast()
+        undoStack.addLast(snapshot(next.label))
+        applySnapshot(next)
+        Toast.makeText(this, "Redid: ${next.label}", Toast.LENGTH_SHORT).show()
+        txtStatus.text = "Redid: ${next.label}"
+    }
+
+    private fun refreshUi() {
+        panelExtract.visibility = if (currentTab == 0) View.VISIBLE else View.GONE
+        panelEdit.visibility = if (currentTab == 1) View.VISIBLE else View.GONE
+        panelRemux.visibility = if (currentTab == 2) View.VISIBLE else View.GONE
+
+        btnUndo.isEnabled = undoStack.isNotEmpty()
+        btnRedo.isEnabled = redoStack.isNotEmpty()
+
+        val activeName = activeAudioPath?.substringAfterLast('/') ?: "none"
+        txtActiveAudio.text = "Extracted file name: $activeName"
+        txtRemuxSummary.text = "Original: ${cachedVideoPath ?: "none"}\nEdited audio: $activeName"
+
+        when (currentTab) {
+            0 -> {
+                btnSecondaryAction.visibility = View.GONE
+                btnPrimaryAction.text = when {
+                    selectedVideoUri == null -> "Pick video"
+                    extractedWavPath == null -> "Extract"
+                    else -> "Go to edit"
+                }
+            }
+            1 -> {
+                if (editCompleted) {
+                    btnPrimaryAction.text = "Re-mux"
+                    btnSecondaryAction.text = "Save audio"
+                    btnSecondaryAction.visibility = View.VISIBLE
+                } else if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected) {
+                    btnPrimaryAction.text = "Clear noise"
+                    btnSecondaryAction.text = "Continue to remux"
+                    btnSecondaryAction.visibility = View.VISIBLE
+                } else if (editPending || subCompEqMenu.visibility == View.VISIBLE || activeReductionTool == "click") {
+                    btnPrimaryAction.text = "Apply"
+                    btnSecondaryAction.text = "Continue to remux"
+                    btnSecondaryAction.visibility = View.VISIBLE
+                } else {
+                    btnPrimaryAction.text = "Apply"
+                    btnSecondaryAction.text = "Continue to remux"
+                    btnSecondaryAction.visibility = View.VISIBLE
+                }
+            }
+            2 -> {
+                btnSecondaryAction.visibility = View.GONE
+                btnPrimaryAction.text = "Re-mux"
+            }
         }
     }
 }
