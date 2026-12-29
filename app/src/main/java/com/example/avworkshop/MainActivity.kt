@@ -82,6 +82,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressRemux: ProgressBar
 
     private lateinit var btnPrimaryAction: Button
+    private lateinit var editActionBar: LinearLayout
+    private lateinit var btnApplyAction: Button
+    private lateinit var btnGoToRemuxAction: Button
+    private lateinit var btnSaveAudioAction: Button
     private lateinit var btnSecondaryAction: Button
     private lateinit var btnUndo: Button
     private lateinit var btnRedo: Button
@@ -134,7 +138,12 @@ class MainActivity : AppCompatActivity() {
         progressRemux = findViewById(R.id.progressRemux)
 
         btnPrimaryAction = findViewById(R.id.btnPrimaryAction)
+        editActionBar = findViewById(R.id.editActionBar)
+        btnApplyAction = findViewById(R.id.btnApplyAction)
+        btnGoToRemuxAction = findViewById(R.id.btnGoToRemuxAction)
+        btnSaveAudioAction = findViewById(R.id.btnSaveAudioAction)
         btnSecondaryAction = findViewById(R.id.btnSecondaryAction)
+
         btnUndo = findViewById(R.id.btnUndo)
         btnRedo = findViewById(R.id.btnRedo)
     }
@@ -237,8 +246,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnPrimaryAction.setOnClickListener { onPrimaryActionClicked() }
+        btnApplyAction.setOnClickListener { onApplyEditClicked() }
+        btnGoToRemuxAction.setOnClickListener {
+            recordUndo("Go to re-mux tab")
+            switchTab(2)
+        }
+        btnSaveAudioAction.setOnClickListener { saveEditedAudio() }
         btnSecondaryAction.setOnClickListener { onSecondaryActionClicked() }
-    }
+
 
     private fun markEditPending(msg: String) {
         editPending = true
