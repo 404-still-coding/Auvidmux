@@ -2,11 +2,15 @@ package com.example.avworkshop
 
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.slider.Slider
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
     private var selectedVideoUri: Uri? = null
@@ -19,6 +23,19 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        val root = findViewById<View>(android.R.id.content).getChildAt(0)
+        val basePad = (16 * resources.displayMetrics.density).roundToInt()
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                basePad + bars.left,
+                basePad + bars.top,
+                basePad + bars.right,
+                basePad + bars.bottom
+            )
+            insets
+        }
 
         findViewById<Button>(R.id.btnPickVideo).setOnClickListener {
             pickVideo.launch("video/*")
