@@ -258,7 +258,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             1 -> {
-                if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected && !editCompleted) {
+                if (editCompleted) {
+                    recordUndo("Go to re-mux tab")
+                    switchTab(2)
+                } else if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected) {
                     runSimulatedProgress(progressEdit, "Clear noise") {
                         recordUndo("Clear noise")
                         val out = File(cacheDir, "edited_nr_${System.currentTimeMillis()}.wav")
@@ -283,6 +286,7 @@ class MainActivity : AppCompatActivity() {
                     txtStatus.text = "Choose a reduction/removal or Compression & EQ option, or tap Continue to remux."
                 }
             }
+
             2 -> {
                 runSimulatedProgress(progressRemux, "Re-mux") {
                     recordUndo("Re-mux video")
