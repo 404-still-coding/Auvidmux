@@ -307,12 +307,50 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom primary action bar -->
+    <!-- Bottom primary action bar (Extract & Re-mux tabs) -->
     <Button
         android:id="@+id/btnPrimaryAction"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Pick video" />
+        android:text="Pick video"
+        android:textAllCaps="false" />
+
+    <!-- 3-button edit bar: Apply, Go to Re-mux, Save audio -->
+    <LinearLayout
+        android:id="@+id/editActionBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btnApplyAction"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Apply"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btnGoToRemuxAction"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="Go to Re-mux"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btnSaveAudioAction"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="Save audio"
+            android:textAllCaps="false" />
+    </LinearLayout>
 
     <Button
         android:id="@+id/btnSecondaryAction"
@@ -320,6 +358,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
+        android:textAllCaps="false"
         android:visibility="gone" />
 
     <TextView
@@ -329,3 +368,4 @@
         android:layout_marginTop="8dp"
         android:text="Ready" />
 </LinearLayout>
+
