@@ -547,15 +547,14 @@ class MainActivity : AppCompatActivity() {
         return ColorStateList(states, colors)
     }
 
-    private fun styleButton(btn: Button, active: Boolean) {
+        private fun styleButton(btn: Button, active: Boolean) {
         val enabled = btn.isEnabled
         btn.isClickable = enabled
         btn.isSelected = active
         btn.stateListAnimator = null
-        ViewCompat.setBackgroundTintList(btn, buttonTint(active, enabled))
-        btn.backgroundTintMode = PorterDuff.Mode.SRC_IN
         btn.setTextColor(textTint(enabled))
     }
+
 
     private fun applyButtonStyles() {
         val tabs = listOf(tabExtract, tabEdit, tabRemux)
