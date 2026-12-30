@@ -3,8 +3,9 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#000000"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="12dp">
 
     <!-- Top 3 persistent tabs -->
     <LinearLayout
@@ -15,75 +16,95 @@
         <Button
             android:id="@+id/tabExtract"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_tab_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
             android:text="Extract"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/tabEdit"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_tab_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
             android:text="Edit"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/tabRemux"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_tab_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
             android:text="Re-mux"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- Undo / Redo bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnUndo"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_action_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
             android:text="Undo"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnRedo"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_action_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
             android:text="Redo"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- Middle workspace -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:layout_weight="1">
 
         <LinearLayout
@@ -101,19 +122,22 @@
                 <TextView
                     android:id="@+id/txtVideoPreview"
                     android:layout_width="match_parent"
-                    android:layout_height="180dp"
-                    android:background="#222222"
+                    android:layout_height="170dp"
+                    android:background="#0D0D0D"
                     android:gravity="center"
                     android:padding="12dp"
                     android:text="Video preview area (no video picked)"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/txtExtractedFile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="No audio extracted yet" />
+                    android:text="No audio extracted yet"
+                    android:textColor="#D0D5DD"
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!-- TAB 2: EDIT -->
@@ -132,25 +156,33 @@
                     <Button
                         android:id="@+id/btnGroupReduction"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="42dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_action_button"
+                        android:background="@drawable/bg_auvidmux_button"
                         android:backgroundTint="@null"
-                        android:text="Reduction &amp; removal"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:paddingHorizontal="6dp"
+                        android:text="Reduction"
                         android:textAllCaps="false"
-                        android:textColor="@drawable/bg_button_text_color" />
+                        android:textColor="@drawable/bg_auvidmux_text"
+                        android:textSize="12sp" />
 
                     <Button
                         android:id="@+id/btnGroupCompEq"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_action_button"
+                        android:background="@drawable/bg_auvidmux_button"
                         android:backgroundTint="@null"
-                        android:text="Compression &amp; EQ"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:paddingHorizontal="6dp"
+                        android:text="Comp &amp; EQ"
                         android:textAllCaps="false"
-                        android:textColor="@drawable/bg_button_text_color" />
+                        android:textColor="@drawable/bg_auvidmux_text"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView
@@ -159,6 +191,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="Extracted file name: none"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <!-- Reduction & removal sub-menu -->
@@ -166,7 +200,7 @@
                     android:id="@+id/subReductionMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -177,33 +211,43 @@
                         <Button
                             android:id="@+id/btnToolNoiseReduction"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="40dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_action_button"
+                            android:background="@drawable/bg_auvidmux_button"
                             android:backgroundTint="@null"
-                            android:text="Noise reduction"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="Noise"
                             android:textAllCaps="false"
-                            android:textColor="@drawable/bg_button_text_color" />
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp" />
 
                         <Button
                             android:id="@+id/btnToolClickRemoval"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_action_button"
+                            android:background="@drawable/bg_auvidmux_button"
                             android:backgroundTint="@null"
-                            android:text="Click/pop removal"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="Click/pop"
                             android:textAllCaps="false"
-                            android:textColor="@drawable/bg_button_text_color" />
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/txtToolDetails"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Select Noise reduction or Click/pop removal." />
+                        android:layout_marginTop="8dp"
+                        android:text="Select Noise or Click/pop."
+                        android:textColor="#D0D5DD"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.slider.RangeSlider
                         android:id="@+id/noiseProfileRange"
@@ -224,44 +268,57 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:orientation="horizontal">
 
                         <Button
                             android:id="@+id/btnSampleNoise"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="40dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_action_button"
+                            android:background="@drawable/bg_auvidmux_button"
                             android:backgroundTint="@null"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
                             android:text="Sample"
                             android:textAllCaps="false"
-                            android:textColor="@drawable/bg_button_text_color"
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp"
                             android:visibility="gone" />
 
                         <Button
                             android:id="@+id/btnSelectAgain"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_action_button"
+                            android:background="@drawable/bg_auvidmux_button"
                             android:backgroundTint="@null"
-                            android:text="Select again"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="Reselect"
                             android:textAllCaps="false"
-                            android:textColor="@drawable/bg_button_text_color"
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp"
                             android:visibility="gone" />
 
                         <Button
                             android:id="@+id/btnFullClip"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="40dp"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_action_button"
+                            android:background="@drawable/bg_auvidmux_button"
                             android:backgroundTint="@null"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
                             android:text="Full clip"
                             android:textAllCaps="false"
-                            android:textColor="@drawable/bg_button_text_color"
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp"
                             android:visibility="gone" />
                     </LinearLayout>
 
@@ -280,52 +337,84 @@
                     android:id="@+id/subCompEqMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <Button
-                        android:id="@+id/btnOptEq"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_action_button"
-                        android:backgroundTint="@null"
-                        android:text="Equalizer (Full spectrum)"
-                        android:textAllCaps="false"
-                        android:textColor="@drawable/bg_button_text_color" />
+                        android:orientation="horizontal">
 
-                    <Button
-                        android:id="@+id/btnOptDeEsser"
+                        <Button
+                            android:id="@+id/btnOptEq"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_auvidmux_button"
+                            android:backgroundTint="@null"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="EQ"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp" />
+
+                        <Button
+                            android:id="@+id/btnOptDeEsser"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_auvidmux_button"
+                            android:backgroundTint="@null"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="De-esser"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_action_button"
-                        android:backgroundTint="@null"
-                        android:text="De-esser"
-                        android:textAllCaps="false"
-                        android:textColor="@drawable/bg_button_text_color" />
+                        android:orientation="horizontal">
 
-                    <Button
-                        android:id="@+id/btnOptCompressor"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_action_button"
-                        android:backgroundTint="@null"
-                        android:text="Compressor"
-                        android:textAllCaps="false"
-                        android:textColor="@drawable/bg_button_text_color" />
+                        <Button
+                            android:id="@+id/btnOptCompressor"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_auvidmux_button"
+                            android:backgroundTint="@null"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="Comp"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp" />
 
-                    <Button
-                        android:id="@+id/btnOptNormalizer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_action_button"
-                        android:backgroundTint="@null"
-                        android:text="Normalizer (YouTube -14 LUFS)"
-                        android:textAllCaps="false"
-                        android:textColor="@drawable/bg_button_text_color" />
+                        <Button
+                            android:id="@+id/btnOptNormalizer"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_auvidmux_button"
+                            android:backgroundTint="@null"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="6dp"
+                            android:text="-14 LUFS"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_auvidmux_text"
+                            android:textSize="12sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
@@ -342,36 +431,46 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="A/B Preview before muxing"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <Button
                     android:id="@+id/btnPlayOriginal"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="42dp"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_action_button"
+                    android:background="@drawable/bg_auvidmux_button"
                     android:backgroundTint="@null"
-                    android:text="Play video (Original audio)"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:text="Original audio"
                     android:textAllCaps="false"
-                    android:textColor="@drawable/bg_button_text_color" />
+                    android:textColor="@drawable/bg_auvidmux_text"
+                    android:textSize="13sp" />
 
                 <Button
                     android:id="@+id/btnPlayEdited"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_action_button"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_auvidmux_button"
                     android:backgroundTint="@null"
-                    android:text="Play edited audio track"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:text="Edited audio"
                     android:textAllCaps="false"
-                    android:textColor="@drawable/bg_button_text_color" />
+                    android:textColor="@drawable/bg_auvidmux_text"
+                    android:textSize="13sp" />
 
                 <ProgressBar
                     android:id="@+id/progressRemux"
                     style="@android:style/Widget.ProgressBar.Horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:max="100"
                     android:visibility="gone" />
             </LinearLayout>
@@ -382,12 +481,16 @@
     <Button
         android:id="@+id/btnPrimaryAction"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_action_button"
+        android:layout_height="42dp"
+        android:background="@drawable/bg_auvidmux_button"
         android:backgroundTint="@null"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingHorizontal="8dp"
         android:text="Pick video"
         android:textAllCaps="false"
-        android:textColor="@drawable/bg_button_text_color" />
+        android:textColor="@drawable/bg_auvidmux_text"
+        android:textSize="13sp" />
 
     <!-- 3-button edit bar: Apply, Go to Re-mux, Save audio -->
     <LinearLayout
@@ -400,48 +503,63 @@
         <Button
             android:id="@+id/btnApplyAction"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_action_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="4dp"
             android:text="Apply"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/btnGoToRemuxAction"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_action_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
-            android:text="Go to Re-mux"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="4dp"
+            android:text="Re-mux tab"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/btnSaveAudioAction"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_action_button"
+            android:background="@drawable/bg_auvidmux_button"
             android:backgroundTint="@null"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="4dp"
             android:text="Save audio"
             android:textAllCaps="false"
-            android:textColor="@drawable/bg_button_text_color" />
+            android:textColor="@drawable/bg_auvidmux_text"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <Button
         android:id="@+id/btnSecondaryAction"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="42dp"
         android:layout_marginTop="6dp"
-        android:background="@drawable/bg_action_button"
+        android:background="@drawable/bg_auvidmux_button"
         android:backgroundTint="@null"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textAllCaps="false"
-        android:textColor="@drawable/bg_button_text_color"
+        android:textColor="@drawable/bg_auvidmux_text"
+        android:textSize="13sp"
         android:visibility="gone" />
 
     <TextView
@@ -449,5 +567,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Ready" />
+        android:text="Ready"
+        android:textColor="#D0D5DD"
+        android:textSize="12sp" />
 </LinearLayout>
