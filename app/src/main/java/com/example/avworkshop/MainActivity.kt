@@ -380,31 +380,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun runCacheAndExtractStub() {
-        val uri = selectedVideoUri ?: return
-        btnPrimaryAction.isEnabled = false
-        txtStatus.text = "Caching video & extracting WAV..."
-
-        Thread {
-            try {
-                val inputFile = File(cacheDir, "input_video.mp4")
-                contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(inputFile).use { output -> input.copyTo(output) }
-                } ?: throw IllegalStateException("Cannot open video URI")
-
                 val shortId = Integer.toHexString(uri.toString().hashCode())
                 val wavFile = File(cacheDir, "extracted_$shortId.wav")
-                wavFile.writeText("wav-stub-from-${inputFile.length()}")
+                val result = WavExtractor.extractToWav(inputFile, wavFile)
 
                 runOnUiThread {
                     recordUndo("Extract audio")
                     cachedVideoPath = inputFile.absolutePath
-                    extractedWavPath = wavFile.absolutePath
-                    activeAudioPath = wavFile.absolutePath
-                    txtExtractedFile.text = "extracted ${wavFile.name}"
-                    txtStatus.text = "Extracted ${wavFile.name} (stub). Tap Go to edit."
+                    extractedWavPath = result.wavFile.absolutePath
+                    activeAudioPath = result.wavFile.absolutePath
+                    val sec = if (result.sampleRate > 0 && result.channels > 0) {
+                        result.pcmBytes.toDouble() / (result.sampleRate * result.channels * 2)
+                    } else {
+                        0.0
+                    }
+                    txtExtractedFile.text =
+                        "extracted ${result.wavFile.name} (${result.sampleRate}Hz, ${result.channels}ch, ${"%.1f".format(sec)}s)"
+                    txtStatus.text = "Extracted ${result.wavFile.name} (${result.mime}). Tap Go to edit."
                     btnPrimaryAction.isEnabled = true
                     refreshUi()
                 }
+
             } catch (e: Exception) {
                 runOnUiThread {
                     txtStatus.text = "Extract failed: ${e.message}"
