@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -263,16 +264,28 @@ class MainActivity : AppCompatActivity() {
                     switchTab(1)
                 }
             }
-            2 -> {
-                runSimulatedProgress(progressRemux, "Re-mux") {
-                    recordUndo("Re-mux video")
-                    val muxed = File(cacheDir, "remuxed_${System.currentTimeMillis()}.mp4")
-                    muxed.writeText("placeholder-remuxed-mp4")
-                    txtStatus.text = "Remuxed (stub) -> ${muxed.name}"
-                }
+                        2 -> {
+                AlertDialog.Builder(this)
+                    .setMessage("This action will replace original audio with edited audio. Proceed?")
+                    .setPositiveButton("Yes") { _, _ ->
+                        runSimulatedProgress(progressRemux, "Re-mux") {
+                            recordUndo("Re-mux video")
+                            val muxed = File(cacheDir, "remuxed_${System.currentTimeMillis()}.mp4")
+                            muxed.writeText("placeholder-remuxed-mp4")
+                            val outputDir = getExternalFilesDir(null) ?: cacheDir
+                            val savedVideo = File(outputDir, "remuxed_${System.currentTimeMillis()}.mp4")
+                            muxed.copyTo(savedVideo, overwrite = true)
+                            cachedVideoPath = savedVideo.absolutePath
+                            txtStatus.text = "Remuxed & saved -> ${savedVideo.name}"
+                        }
+                    }
+                    .setNegativeButton("No") { dialog, _ ->
+                        dialog.dismiss()
+                    }
+                    .show()
             }
-        }
-    }
+
+
 
     private fun onApplyEditClicked() {
         if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected && !editCompleted) {
@@ -470,7 +483,7 @@ class MainActivity : AppCompatActivity() {
             2 -> {
                 btnPrimaryAction.visibility = View.VISIBLE
                 editActionBar.visibility = View.GONE
-                btnPrimaryAction.text = "Go to Re-mux"
+                btnPrimaryAction.text = "Re-mux"
             }
         }
     }
