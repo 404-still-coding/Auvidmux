@@ -143,7 +143,6 @@ class MainActivity : AppCompatActivity() {
         btnGoToRemuxAction = findViewById(R.id.btnGoToRemuxAction)
         btnSaveAudioAction = findViewById(R.id.btnSaveAudioAction)
         btnSecondaryAction = findViewById(R.id.btnSecondaryAction)
-
         btnUndo = findViewById(R.id.btnUndo)
         btnRedo = findViewById(R.id.btnRedo)
     }
@@ -221,22 +220,14 @@ class MainActivity : AppCompatActivity() {
             btnSelectAgain.visibility = View.GONE
             btnFullClip.visibility = View.GONE
             sliderNoiseStrength.visibility = View.VISIBLE
-            txtToolDetails.text = "Full clip highlighted (noise reduction mode). Set strength and tap Clear noise."
+            txtToolDetails.text = "Full clip highlighted (noise reduction mode). Set strength and tap Apply."
             refreshUi()
         }
 
-        findViewById<Button>(R.id.btnOptEq).setOnClickListener {
-            markEditPending("Equalizer adjusted")
-        }
-        findViewById<Button>(R.id.btnOptDeEsser).setOnClickListener {
-            markEditPending("De-esser adjusted")
-        }
-        findViewById<Button>(R.id.btnOptCompressor).setOnClickListener {
-            markEditPending("Compressor adjusted")
-        }
-        findViewById<Button>(R.id.btnOptNormalizer).setOnClickListener {
-            markEditPending("Normalizer set to YouTube -14 LUFS")
-        }
+        findViewById<Button>(R.id.btnOptEq).setOnClickListener { markEditPending("Equalizer adjusted") }
+        findViewById<Button>(R.id.btnOptDeEsser).setOnClickListener { markEditPending("De-esser adjusted") }
+        findViewById<Button>(R.id.btnOptCompressor).setOnClickListener { markEditPending("Compressor adjusted") }
+        findViewById<Button>(R.id.btnOptNormalizer).setOnClickListener { markEditPending("Normalizer set to YouTube -14 LUFS") }
 
         findViewById<Button>(R.id.btnPlayOriginal).setOnClickListener {
             txtStatus.text = "Previewing original video audio (wire MediaPlayer/ExoPlayer next)."
@@ -248,16 +239,16 @@ class MainActivity : AppCompatActivity() {
         btnPrimaryAction.setOnClickListener { onPrimaryActionClicked() }
         btnApplyAction.setOnClickListener { onApplyEditClicked() }
         btnGoToRemuxAction.setOnClickListener {
-            recordUndo("Go to re-mux tab")
+            recordUndo("Go to Re-mux tab")
             switchTab(2)
         }
         btnSaveAudioAction.setOnClickListener { saveEditedAudio() }
         btnSecondaryAction.setOnClickListener { onSecondaryActionClicked() }
-
+    }
 
     private fun markEditPending(msg: String) {
         editPending = true
-        txtStatus.text = "$msg — tap Apply or Continue to remux."
+        txtStatus.text = "$msg — tap Apply or Go to Re-mux."
         refreshUi()
     }
 
@@ -273,8 +264,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             2 -> {
-                runSimulatedProgress(progressRemux, "Go to Re-mux") {
-                    recordUndo("Go to Re-mux")
+                runSimulatedProgress(progressRemux, "Re-mux") {
+                    recordUndo("Re-mux video")
                     val muxed = File(cacheDir, "remuxed_${System.currentTimeMillis()}.mp4")
                     muxed.writeText("placeholder-remuxed-mp4")
                     txtStatus.text = "Remuxed (stub) -> ${muxed.name}"
@@ -320,46 +311,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun refreshUi() {
-        panelExtract.visibility = if (currentTab == 0) View.VISIBLE else View.GONE
-        panelEdit.visibility = if (currentTab == 1) View.VISIBLE else View.GONE
-        panelRemux.visibility = if (currentTab == 2) View.VISIBLE else View.GONE
-
-        btnUndo.isEnabled = undoStack.isNotEmpty()
-        btnRedo.isEnabled = redoStack.isNotEmpty()
-
-        val activeName = activeAudioPath?.substringAfterLast('/') ?: "none"
-        txtActiveAudio.text = "Extracted file name: $activeName"
-        txtRemuxSummary.text = "Original: ${cachedVideoPath ?: "none"}\nEdited audio: $activeName"
-
-        btnSecondaryAction.visibility = View.GONE
-
-        when (currentTab) {
-            0 -> {
-                btnPrimaryAction.visibility = View.VISIBLE
-                editActionBar.visibility = View.GONE
-                btnPrimaryAction.text = when {
-                    selectedVideoUri == null -> "Pick video"
-                    extractedWavPath == null -> "Extract"
-                    else -> "Go to edit"
-                }
-            }
-            1 -> {
-                btnPrimaryAction.visibility = View.GONE
-                editActionBar.visibility = View.VISIBLE
-                btnApplyAction.isEnabled = true
-                btnGoToRemuxAction.isEnabled = true
-                btnSaveAudioAction.isEnabled = true
-            }
-            2 -> {
-                btnPrimaryAction.visibility = View.VISIBLE
-                editActionBar.visibility = View.GONE
-                btnPrimaryAction.text = "Go to Re-mux"
-            }
-        }
-    }
-
-
     private fun runCacheAndExtractStub() {
         val uri = selectedVideoUri ?: return
         btnPrimaryAction.isEnabled = false
@@ -399,6 +350,9 @@ class MainActivity : AppCompatActivity() {
         bar.visibility = View.VISIBLE
         bar.progress = 0
         btnPrimaryAction.isEnabled = false
+        btnApplyAction.isEnabled = false
+        btnGoToRemuxAction.isEnabled = false
+        btnSaveAudioAction.isEnabled = false
         btnSecondaryAction.isEnabled = false
 
         Thread {
@@ -413,6 +367,9 @@ class MainActivity : AppCompatActivity() {
                 onDone()
                 bar.visibility = View.GONE
                 btnPrimaryAction.isEnabled = true
+                btnApplyAction.isEnabled = true
+                btnGoToRemuxAction.isEnabled = true
+                btnSaveAudioAction.isEnabled = true
                 btnSecondaryAction.isEnabled = true
                 refreshUi()
             }
@@ -491,9 +448,12 @@ class MainActivity : AppCompatActivity() {
         txtActiveAudio.text = "Extracted file name: $activeName"
         txtRemuxSummary.text = "Original: ${cachedVideoPath ?: "none"}\nEdited audio: $activeName"
 
+        btnSecondaryAction.visibility = View.GONE
+
         when (currentTab) {
             0 -> {
-                btnSecondaryAction.visibility = View.GONE
+                btnPrimaryAction.visibility = View.VISIBLE
+                editActionBar.visibility = View.GONE
                 btnPrimaryAction.text = when {
                     selectedVideoUri == null -> "Pick video"
                     extractedWavPath == null -> "Extract"
@@ -501,27 +461,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             1 -> {
-                if (editCompleted) {
-                    btnPrimaryAction.text = "Re-mux"
-                    btnSecondaryAction.text = "Save audio"
-                    btnSecondaryAction.visibility = View.VISIBLE
-                } else if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected) {
-                    btnPrimaryAction.text = "Clear noise"
-                    btnSecondaryAction.text = "Continue to remux"
-                    btnSecondaryAction.visibility = View.VISIBLE
-                } else if (editPending || subCompEqMenu.visibility == View.VISIBLE || activeReductionTool == "click") {
-                    btnPrimaryAction.text = "Apply"
-                    btnSecondaryAction.text = "Continue to remux"
-                    btnSecondaryAction.visibility = View.VISIBLE
-                } else {
-                    btnPrimaryAction.text = "Apply"
-                    btnSecondaryAction.text = "Continue to remux"
-                    btnSecondaryAction.visibility = View.VISIBLE
-                }
+                btnPrimaryAction.visibility = View.GONE
+                editActionBar.visibility = View.VISIBLE
+                btnApplyAction.isEnabled = true
+                btnGoToRemuxAction.isEnabled = true
+                btnSaveAudioAction.isEnabled = true
             }
             2 -> {
-                btnSecondaryAction.visibility = View.GONE
-                btnPrimaryAction.text = "Re-mux"
+                btnPrimaryAction.visibility = View.VISIBLE
+                editActionBar.visibility = View.GONE
+                btnPrimaryAction.text = "Go to Re-mux"
             }
         }
     }
