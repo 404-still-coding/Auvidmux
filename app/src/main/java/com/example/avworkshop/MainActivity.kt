@@ -2,6 +2,7 @@ package com.example.avworkshop
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.PorterDuff
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -33,13 +34,16 @@ class MainActivity : AppCompatActivity() {
         val noiseSampled: Boolean,
         val fullClipSelected: Boolean,
         val editPending: Boolean,
-        val editCompleted: Boolean
+        val editCompleted: Boolean,
+        val activeGroup: String,
+        val activeReductionTool: String,
+        val activeCompEqTool: String?
     )
 
     private val undoStack = ArrayDeque<ProjectSnapshot>()
     private val redoStack = ArrayDeque<ProjectSnapshot>()
 
-    private var currentTab = 0 // 0 = Extract, 1 = Edit, 2 = Remux
+    private var currentTab = 0
     private var selectedVideoUri: Uri? = null
     private var cachedVideoPath: String? = null
     private var extractedWavPath: String? = null
@@ -48,7 +52,9 @@ class MainActivity : AppCompatActivity() {
     private var fullClipSelected = false
     private var editPending = false
     private var editCompleted = false
+    private var activeGroup = "reduction" // "reduction" or "compeq"
     private var activeReductionTool = "noise" // "noise" or "click"
+    private var activeCompEqTool: String? = null // "eq", "deesser", "comp", "norm"
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -72,6 +78,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabExtract: Button
     private lateinit var tabEdit: Button
     private lateinit var tabRemux: Button
+
+    private lateinit var btnGroupReduction: Button
+    private lateinit var btnGroupCompEq: Button
+    private lateinit var btnToolNoiseReduction: Button
+    private lateinit var btnToolClickRemoval: Button
+    private lateinit var btnOptEq: Button
+    private lateinit var btnOptDeEsser: Button
+    private lateinit var btnOptCompressor: Button
+    private lateinit var btnOptNormalizer: Button
 
     private lateinit var txtVideoPreview: TextView
     private lateinit var txtExtractedFile: TextView
@@ -124,6 +139,15 @@ class MainActivity : AppCompatActivity() {
         tabEdit = findViewById(R.id.tabEdit)
         tabRemux = findViewById(R.id.tabRemux)
 
+        btnGroupReduction = findViewById(R.id.btnGroupReduction)
+        btnGroupCompEq = findViewById(R.id.btnGroupCompEq)
+        btnToolNoiseReduction = findViewById(R.id.btnToolNoiseReduction)
+        btnToolClickRemoval = findViewById(R.id.btnToolClickRemoval)
+        btnOptEq = findViewById(R.id.btnOptEq)
+        btnOptDeEsser = findViewById(R.id.btnOptDeEsser)
+        btnOptCompressor = findViewById(R.id.btnOptCompressor)
+        btnOptNormalizer = findViewById(R.id.btnOptNormalizer)
+
         panelExtract = findViewById(R.id.panelExtract)
         panelEdit = findViewById(R.id.panelEdit)
         panelRemux = findViewById(R.id.panelRemux)
@@ -166,19 +190,23 @@ class MainActivity : AppCompatActivity() {
         btnUndo.setOnClickListener { performUndo() }
         btnRedo.setOnClickListener { performRedo() }
 
-        findViewById<Button>(R.id.btnGroupReduction).setOnClickListener {
+        btnGroupReduction.setOnClickListener {
+            activeGroup = "reduction"
             subReductionMenu.visibility = View.VISIBLE
             subCompEqMenu.visibility = View.GONE
             refreshUi()
         }
 
-        findViewById<Button>(R.id.btnGroupCompEq).setOnClickListener {
+        btnGroupCompEq.setOnClickListener {
+            activeGroup = "compeq"
+            if (activeCompEqTool == null) activeCompEqTool = "eq"
             subReductionMenu.visibility = View.GONE
             subCompEqMenu.visibility = View.VISIBLE
             refreshUi()
         }
 
-        findViewById<Button>(R.id.btnToolNoiseReduction).setOnClickListener {
+        btnToolNoiseReduction.setOnClickListener {
+            activeGroup = "reduction"
             activeReductionTool = "noise"
             noiseSampled = false
             fullClipSelected = false
@@ -191,7 +219,8 @@ class MainActivity : AppCompatActivity() {
             refreshUi()
         }
 
-        findViewById<Button>(R.id.btnToolClickRemoval).setOnClickListener {
+        btnToolClickRemoval.setOnClickListener {
+            activeGroup = "reduction"
             activeReductionTool = "click"
             noiseProfileRange.visibility = View.GONE
             sliderNoiseStrength.visibility = View.VISIBLE
@@ -235,10 +264,26 @@ class MainActivity : AppCompatActivity() {
             refreshUi()
         }
 
-        findViewById<Button>(R.id.btnOptEq).setOnClickListener { markEditPending("Equalizer adjusted") }
-        findViewById<Button>(R.id.btnOptDeEsser).setOnClickListener { markEditPending("De-esser adjusted") }
-        findViewById<Button>(R.id.btnOptCompressor).setOnClickListener { markEditPending("Compressor adjusted") }
-        findViewById<Button>(R.id.btnOptNormalizer).setOnClickListener { markEditPending("Normalizer set to YouTube -14 LUFS") }
+        btnOptEq.setOnClickListener {
+            activeGroup = "compeq"
+            activeCompEqTool = "eq"
+            markEditPending("Equalizer adjusted")
+        }
+        btnOptDeEsser.setOnClickListener {
+            activeGroup = "compeq"
+            activeCompEqTool = "deesser"
+            markEditPending("De-esser adjusted")
+        }
+        btnOptCompressor.setOnClickListener {
+            activeGroup = "compeq"
+            activeCompEqTool = "comp"
+            markEditPending("Compressor adjusted")
+        }
+        btnOptNormalizer.setOnClickListener {
+            activeGroup = "compeq"
+            activeCompEqTool = "norm"
+            markEditPending("Normalizer set to YouTube -14 LUFS")
+        }
 
         findViewById<Button>(R.id.btnPlayOriginal).setOnClickListener {
             txtStatus.text = "Previewing original video audio (wire MediaPlayer/ExoPlayer next)."
@@ -298,7 +343,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onApplyEditClicked() {
-        if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected && !editCompleted) {
+        if (activeGroup == "reduction" && activeReductionTool == "noise" && fullClipSelected && !editCompleted) {
             runSimulatedProgress(progressEdit, "Clear noise") {
                 recordUndo("Clear noise")
                 val out = File(cacheDir, "edited_nr_${System.currentTimeMillis()}.wav")
@@ -414,7 +459,10 @@ class MainActivity : AppCompatActivity() {
         noiseSampled = noiseSampled,
         fullClipSelected = fullClipSelected,
         editPending = editPending,
-        editCompleted = editCompleted
+        editCompleted = editCompleted,
+        activeGroup = activeGroup,
+        activeReductionTool = activeReductionTool,
+        activeCompEqTool = activeCompEqTool
     )
 
     private fun applySnapshot(s: ProjectSnapshot) {
@@ -427,6 +475,11 @@ class MainActivity : AppCompatActivity() {
         fullClipSelected = s.fullClipSelected
         editPending = s.editPending
         editCompleted = s.editCompleted
+        activeGroup = s.activeGroup
+        activeReductionTool = s.activeReductionTool
+        activeCompEqTool = s.activeCompEqTool
+        subReductionMenu.visibility = if (activeGroup == "reduction") View.VISIBLE else View.GONE
+        subCompEqMenu.visibility = if (activeGroup == "compeq") View.VISIBLE else View.GONE
         refreshUi()
     }
 
@@ -459,70 +512,88 @@ class MainActivity : AppCompatActivity() {
         txtStatus.text = "Redid: ${next.label}"
     }
 
-    private fun actionButtonTint(): ColorStateList {
+    private fun stateTint(active: Boolean, enabled: Boolean): ColorStateList {
+        val baseHex = when {
+            !enabled -> "#9AA5B1" // disabled gray
+            active -> "#1B4332"   // active dark green
+            else -> "#1D3557"     // inactive dark blue
+        }
         val states = arrayOf(
             intArrayOf(android.R.attr.state_pressed),
             intArrayOf(-android.R.attr.state_enabled),
             intArrayOf()
         )
         val colors = intArrayOf(
-            Color.parseColor("#1B4332"),
-            Color.parseColor("#E5ECF2"),
-            Color.parseColor("#EEF3F8")
+            Color.parseColor("#1B4332"), // press glow dark green
+            Color.parseColor("#9AA5B1"),
+            Color.parseColor(baseHex)
         )
         return ColorStateList(states, colors)
     }
 
-    private fun tabButtonTint(selected: Boolean): ColorStateList {
-        val bg = if (selected) "#1B4332" else "#DCE3EC"
+    private fun textTint(enabled: Boolean): ColorStateList {
+        val baseColor = if (enabled) Color.WHITE else Color.parseColor("#E6ECF2")
         val states = arrayOf(
             intArrayOf(android.R.attr.state_pressed),
+            intArrayOf(-android.R.attr.state_enabled),
             intArrayOf()
         )
         val colors = intArrayOf(
-            Color.parseColor("#1B4332"),
-            Color.parseColor(bg)
+            Color.WHITE,
+            Color.parseColor("#E6ECF2"),
+            baseColor
         )
         return ColorStateList(states, colors)
     }
 
+    private fun styleButton(btn: Button, active: Boolean) {
+        val enabled = btn.isEnabled
+        btn.isSelected = active
+        btn.stateListAnimator = null
+        ViewCompat.setBackgroundTintList(btn, stateTint(active, enabled))
+        btn.backgroundTintMode = PorterDuff.Mode.SRC_IN
+        btn.setTextColor(textTint(enabled))
+    }
+
     private fun applyButtonStyles() {
+        val tabs = listOf(tabExtract, tabEdit, tabRemux)
+        tabs.forEachIndexed { idx, tab ->
+            styleButton(tab, active = idx == currentTab)
+        }
+
+        styleButton(btnGroupReduction, active = activeGroup == "reduction")
+        styleButton(btnGroupCompEq, active = activeGroup == "compeq")
+
+        styleButton(btnToolNoiseReduction, active = activeGroup == "reduction" && activeReductionTool == "noise")
+        styleButton(btnToolClickRemoval, active = activeGroup == "reduction" && activeReductionTool == "click")
+
+        styleButton(btnOptEq, active = activeGroup == "compeq" && activeCompEqTool == "eq")
+        styleButton(btnOptDeEsser, active = activeGroup == "compeq" && activeCompEqTool == "deesser")
+        styleButton(btnOptCompressor, active = activeGroup == "compeq" && activeCompEqTool == "comp")
+        styleButton(btnOptNormalizer, active = activeGroup == "compeq" && activeCompEqTool == "norm")
+
         val actionButtons = listOf(
-            btnUndo, btnRedo, btnPrimaryAction,
-            btnApplyAction, btnGoToRemuxAction, btnSaveAudioAction, btnSecondaryAction,
-            findViewById<Button>(R.id.btnGroupReduction),
-            findViewById<Button>(R.id.btnGroupCompEq),
-            findViewById<Button>(R.id.btnToolNoiseReduction),
-            findViewById<Button>(R.id.btnToolClickRemoval),
-            btnSampleNoise, btnSelectAgain, btnFullClip,
-            findViewById<Button>(R.id.btnOptEq),
-            findViewById<Button>(R.id.btnOptDeEsser),
-            findViewById<Button>(R.id.btnOptCompressor),
-            findViewById<Button>(R.id.btnOptNormalizer),
+            btnPrimaryAction,
+            btnApplyAction,
+            btnGoToRemuxAction,
+            btnSaveAudioAction,
+            btnSecondaryAction,
+            btnSampleNoise,
+            btnSelectAgain,
+            btnFullClip,
             findViewById<Button>(R.id.btnPlayOriginal),
             findViewById<Button>(R.id.btnPlayEdited)
         )
-
-        val actionTint = actionButtonTint()
-        val actionText = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
-            intArrayOf(Color.WHITE, Color.parseColor("#16222C"))
-        )
-
         for (btn in actionButtons) {
-            btn.stateListAnimator = null
-            ViewCompat.setBackgroundTintList(btn, actionTint)
-            btn.setTextColor(actionText)
+            styleButton(btn, active = false)
         }
 
-        val tabs = listOf(tabExtract, tabEdit, tabRemux)
-        tabs.forEachIndexed { idx, tab ->
-            val isSelected = (idx == currentTab)
-            tab.isSelected = isSelected
-            tab.stateListAnimator = null
-            ViewCompat.setBackgroundTintList(tab, tabButtonTint(isSelected))
-            tab.setTextColor(if (isSelected) Color.WHITE else Color.parseColor("#16222C"))
-        }
+        val canUndo = undoStack.isNotEmpty()
+        val canRedo = redoStack.isNotEmpty()
+        btnUndo.isEnabled = canUndo
+        btnRedo.isEnabled = canRedo
+        styleButton(btnUndo, active = false)
+        styleButton(btnRedo, active = false)
     }
 
     private fun refreshUi() {
