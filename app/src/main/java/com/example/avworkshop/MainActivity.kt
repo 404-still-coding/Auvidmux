@@ -514,11 +514,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun buttonTint(active: Boolean, enabled: Boolean): ColorStateList {
         val baseHex = when {
-            !enabled -> "#050505"
+            !enabled -> "#080808"
             active -> "#1B4332"
             else -> "#0A0A0A"
         }
-        val pressedHex = if (enabled) "#1B4332" else "#050505"
+        val pressedHex = if (enabled) "#1B4332" else "#080808"
         val states = arrayOf(
             intArrayOf(android.R.attr.state_pressed),
             intArrayOf(-android.R.attr.state_enabled),
@@ -526,7 +526,7 @@ class MainActivity : AppCompatActivity() {
         )
         val colors = intArrayOf(
             Color.parseColor(pressedHex),
-            Color.parseColor("#050505"),
+            Color.parseColor("#080808"),
             Color.parseColor(baseHex)
         )
         return ColorStateList(states, colors)
@@ -547,14 +547,15 @@ class MainActivity : AppCompatActivity() {
         return ColorStateList(states, colors)
     }
 
-        private fun styleButton(btn: Button, active: Boolean) {
+    private fun styleButton(btn: Button, active: Boolean) {
         val enabled = btn.isEnabled
         btn.isClickable = enabled
         btn.isSelected = active
         btn.stateListAnimator = null
+        ViewCompat.setBackgroundTintList(btn, buttonTint(active, enabled))
+        btn.backgroundTintMode = PorterDuff.Mode.SRC_IN
         btn.setTextColor(textTint(enabled))
     }
-
 
     private fun applyButtonStyles() {
         val tabs = listOf(tabExtract, tabEdit, tabRemux)
