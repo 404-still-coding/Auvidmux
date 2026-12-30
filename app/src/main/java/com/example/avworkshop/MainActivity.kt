@@ -8,8 +8,8 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -264,7 +264,7 @@ class MainActivity : AppCompatActivity() {
                     switchTab(1)
                 }
             }
-         2 -> {
+            2 -> {
                 AlertDialog.Builder(this)
                     .setMessage("This action will replace original audio with edited audio. Proceed?")
                     .setPositiveButton("Yes") { _, _ ->
@@ -284,8 +284,8 @@ class MainActivity : AppCompatActivity() {
                     }
                     .show()
             }
-
-
+        }
+    }
 
     private fun onApplyEditClicked() {
         if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected && !editCompleted) {
