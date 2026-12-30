@@ -52,9 +52,9 @@ class MainActivity : AppCompatActivity() {
     private var fullClipSelected = false
     private var editPending = false
     private var editCompleted = false
-    private var activeGroup = "reduction" // "reduction" or "compeq"
-    private var activeReductionTool = "noise" // "noise" or "click"
-    private var activeCompEqTool: String? = null // "eq", "deesser", "comp", "norm"
+    private var activeGroup = "reduction"
+    private var activeReductionTool = "noise"
+    private var activeCompEqTool: String? = null
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -117,7 +117,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         val root = findViewById<View>(R.id.rootContainer)
-        val basePad = (16 * resources.displayMetrics.density).roundToInt()
+        val basePad = (12 * resources.displayMetrics.density).roundToInt()
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(
@@ -238,7 +238,7 @@ class MainActivity : AppCompatActivity() {
             btnSampleNoise.visibility = View.GONE
             btnSelectAgain.visibility = View.VISIBLE
             btnFullClip.visibility = View.VISIBLE
-            txtToolDetails.text = "Noise profile sampled (${noiseProfileRange.values}). Tap Select again or Full clip."
+            txtToolDetails.text = "Noise profile sampled (${noiseProfileRange.values}). Tap Reselect or Full clip."
             refreshUi()
         }
 
@@ -304,7 +304,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun markEditPending(msg: String) {
         editPending = true
-        txtStatus.text = "$msg — tap Apply or Go to Re-mux."
+        txtStatus.text = "$msg — tap Apply or Re-mux tab."
         refreshUi()
     }
 
@@ -512,27 +512,28 @@ class MainActivity : AppCompatActivity() {
         txtStatus.text = "Redid: ${next.label}"
     }
 
-    private fun stateTint(active: Boolean, enabled: Boolean): ColorStateList {
+    private fun buttonTint(active: Boolean, enabled: Boolean): ColorStateList {
         val baseHex = when {
-            !enabled -> "#9AA5B1" // disabled gray
-            active -> "#1B4332"   // active dark green
-            else -> "#1D3557"     // inactive dark blue
+            !enabled -> "#050505"
+            active -> "#1B4332"
+            else -> "#0A0A0A"
         }
+        val pressedHex = if (enabled) "#1B4332" else "#050505"
         val states = arrayOf(
             intArrayOf(android.R.attr.state_pressed),
             intArrayOf(-android.R.attr.state_enabled),
             intArrayOf()
         )
         val colors = intArrayOf(
-            Color.parseColor("#1B4332"), // press glow dark green
-            Color.parseColor("#9AA5B1"),
+            Color.parseColor(pressedHex),
+            Color.parseColor("#050505"),
             Color.parseColor(baseHex)
         )
         return ColorStateList(states, colors)
     }
 
     private fun textTint(enabled: Boolean): ColorStateList {
-        val baseColor = if (enabled) Color.WHITE else Color.parseColor("#E6ECF2")
+        val baseColor = if (enabled) Color.WHITE else Color.parseColor("#7A7F85")
         val states = arrayOf(
             intArrayOf(android.R.attr.state_pressed),
             intArrayOf(-android.R.attr.state_enabled),
@@ -540,7 +541,7 @@ class MainActivity : AppCompatActivity() {
         )
         val colors = intArrayOf(
             Color.WHITE,
-            Color.parseColor("#E6ECF2"),
+            Color.parseColor("#7A7F85"),
             baseColor
         )
         return ColorStateList(states, colors)
@@ -548,9 +549,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun styleButton(btn: Button, active: Boolean) {
         val enabled = btn.isEnabled
+        btn.isClickable = enabled
         btn.isSelected = active
         btn.stateListAnimator = null
-        ViewCompat.setBackgroundTintList(btn, stateTint(active, enabled))
+        ViewCompat.setBackgroundTintList(btn, buttonTint(active, enabled))
         btn.backgroundTintMode = PorterDuff.Mode.SRC_IN
         btn.setTextColor(textTint(enabled))
     }
@@ -588,10 +590,8 @@ class MainActivity : AppCompatActivity() {
             styleButton(btn, active = false)
         }
 
-        val canUndo = undoStack.isNotEmpty()
-        val canRedo = redoStack.isNotEmpty()
-        btnUndo.isEnabled = canUndo
-        btnRedo.isEnabled = canRedo
+        btnUndo.isEnabled = undoStack.isNotEmpty()
+        btnRedo.isEnabled = redoStack.isNotEmpty()
         styleButton(btnUndo, active = false)
         styleButton(btnRedo, active = false)
     }
