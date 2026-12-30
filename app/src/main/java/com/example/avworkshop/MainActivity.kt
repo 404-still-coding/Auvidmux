@@ -379,7 +379,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun runCacheAndExtractStub() {
+        private fun runCacheAndExtractStub() {
+        val uri = selectedVideoUri ?: return
+        btnPrimaryAction.isEnabled = false
+        txtStatus.text = "Caching video & extracting WAV..."
+
+        Thread {
+            try {
+                val inputFile = File(cacheDir, "input_video.mp4")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    FileOutputStream(inputFile).use { output -> input.copyTo(output) }
+                } ?: throw IllegalStateException("Cannot open video URI")
+
                 val shortId = Integer.toHexString(uri.toString().hashCode())
                 val wavFile = File(cacheDir, "extracted_$shortId.wav")
                 val result = WavExtractor.extractToWav(inputFile, wavFile)
@@ -400,7 +411,6 @@ class MainActivity : AppCompatActivity() {
                     btnPrimaryAction.isEnabled = true
                     refreshUi()
                 }
-
             } catch (e: Exception) {
                 runOnUiThread {
                     txtStatus.text = "Extract failed: ${e.message}"
@@ -409,6 +419,7 @@ class MainActivity : AppCompatActivity() {
             }
         }.start()
     }
+
 
     private fun runSimulatedProgress(bar: ProgressBar, label: String, onDone: () -> Unit) {
         bar.visibility = View.VISIBLE
