@@ -67,6 +67,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var subReductionMenu: LinearLayout
     private lateinit var subCompEqMenu: LinearLayout
 
+    private lateinit var tabExtract: Button
+    private lateinit var tabEdit: Button
+    private lateinit var tabRemux: Button
+
     private lateinit var txtVideoPreview: TextView
     private lateinit var txtExtractedFile: TextView
     private lateinit var txtActiveAudio: TextView
@@ -114,6 +118,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
+        tabExtract = findViewById(R.id.tabExtract)
+        tabEdit = findViewById(R.id.tabEdit)
+        tabRemux = findViewById(R.id.tabRemux)
+
         panelExtract = findViewById(R.id.panelExtract)
         panelEdit = findViewById(R.id.panelEdit)
         panelRemux = findViewById(R.id.panelRemux)
@@ -149,9 +157,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun wireEvents() {
-        findViewById<Button>(R.id.tabExtract).setOnClickListener { switchTab(0) }
-        findViewById<Button>(R.id.tabEdit).setOnClickListener { switchTab(1) }
-        findViewById<Button>(R.id.tabRemux).setOnClickListener { switchTab(2) }
+        tabExtract.setOnClickListener { switchTab(0) }
+        tabEdit.setOnClickListener { switchTab(1) }
+        tabRemux.setOnClickListener { switchTab(2) }
 
         btnUndo.setOnClickListener { performUndo() }
         btnRedo.setOnClickListener { performRedo() }
@@ -188,7 +196,7 @@ class MainActivity : AppCompatActivity() {
             btnSampleNoise.visibility = View.GONE
             btnSelectAgain.visibility = View.GONE
             btnFullClip.visibility = View.GONE
-            txtToolDetails.text = "Click/Pop removal ready. Adjust sensitivity and tap Apply."
+            txtToolDetails.text = "Click/pop removal ready. Adjust sensitivity and tap Apply."
             editPending = true
             refreshUi()
         }
@@ -450,6 +458,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshUi() {
+        tabExtract.isSelected = currentTab == 0
+        tabEdit.isSelected = currentTab == 1
+        tabRemux.isSelected = currentTab == 2
+
         panelExtract.visibility = if (currentTab == 0) View.VISIBLE else View.GONE
         panelEdit.visibility = if (currentTab == 1) View.VISIBLE else View.GONE
         panelRemux.visibility = if (currentTab == 2) View.VISIBLE else View.GONE
