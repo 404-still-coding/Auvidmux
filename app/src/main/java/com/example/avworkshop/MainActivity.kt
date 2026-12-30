@@ -272,39 +272,9 @@ class MainActivity : AppCompatActivity() {
                     switchTab(1)
                 }
             }
-            1 -> {
-                if (editCompleted) {
-                    recordUndo("Go to re-mux tab")
-                    switchTab(2)
-                } else if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected) {
-                    runSimulatedProgress(progressEdit, "Clear noise") {
-                        recordUndo("Clear noise")
-                        val out = File(cacheDir, "edited_nr_${System.currentTimeMillis()}.wav")
-                        out.writeText("placeholder-nr-wav")
-                        activeAudioPath = out.absolutePath
-                        sliderNoiseStrength.visibility = View.GONE
-                        editCompleted = true
-                        editPending = false
-                        txtStatus.text = "Noise reduced -> ${out.name}"
-                    }
-                } else if (editPending || subCompEqMenu.visibility == View.VISIBLE || activeReductionTool == "click") {
-                    runSimulatedProgress(progressEdit, "Apply audio edit") {
-                        recordUndo("Apply DSP edit")
-                        val out = File(cacheDir, "edited_dsp_${System.currentTimeMillis()}.wav")
-                        out.writeText("placeholder-dsp-wav")
-                        activeAudioPath = out.absolutePath
-                        editPending = false
-                        editCompleted = true
-                        txtStatus.text = "Applied edit -> ${out.name}"
-                    }
-                } else {
-                    txtStatus.text = "Choose a reduction/removal or Compression & EQ option, or tap Continue to remux."
-                }
-            }
-
             2 -> {
-                runSimulatedProgress(progressRemux, "Re-mux") {
-                    recordUndo("Re-mux video")
+                runSimulatedProgress(progressRemux, "Go to Re-mux") {
+                    recordUndo("Go to Re-mux")
                     val muxed = File(cacheDir, "remuxed_${System.currentTimeMillis()}.mp4")
                     muxed.writeText("placeholder-remuxed-mp4")
                     txtStatus.text = "Remuxed (stub) -> ${muxed.name}"
@@ -313,19 +283,82 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun onSecondaryActionClicked() {
-        when (currentTab) {
-            1 -> {
-                if (editCompleted) {
-                    val saved = File(getExternalFilesDir(null) ?: cacheDir, "saved_${System.currentTimeMillis()}.wav")
-                    saved.writeText("saved-audio-placeholder")
-                    txtStatus.text = "Saved audio to ${saved.absolutePath}"
-                } else {
-                    switchTab(2)
-                }
+    private fun onApplyEditClicked() {
+        if (subReductionMenu.visibility == View.VISIBLE && activeReductionTool == "noise" && fullClipSelected && !editCompleted) {
+            runSimulatedProgress(progressEdit, "Clear noise") {
+                recordUndo("Clear noise")
+                val out = File(cacheDir, "edited_nr_${System.currentTimeMillis()}.wav")
+                out.writeText("placeholder-nr-wav")
+                activeAudioPath = out.absolutePath
+                sliderNoiseStrength.visibility = View.GONE
+                editCompleted = true
+                editPending = false
+                txtStatus.text = "Noise reduced -> ${out.name}"
+            }
+        } else {
+            runSimulatedProgress(progressEdit, "Apply audio edit") {
+                recordUndo("Apply audio edit")
+                val out = File(cacheDir, "edited_dsp_${System.currentTimeMillis()}.wav")
+                out.writeText("placeholder-dsp-wav")
+                activeAudioPath = out.absolutePath
+                editPending = false
+                editCompleted = true
+                txtStatus.text = "Applied edit -> ${out.name}"
             }
         }
     }
+
+    private fun saveEditedAudio() {
+        val saved = File(getExternalFilesDir(null) ?: cacheDir, "saved_${System.currentTimeMillis()}.wav")
+        saved.writeText(activeAudioPath ?: "saved-audio-placeholder")
+        txtStatus.text = "Saved audio to ${saved.absolutePath}"
+    }
+
+    private fun onSecondaryActionClicked() {
+        if (currentTab == 1) {
+            saveEditedAudio()
+        }
+    }
+
+    private fun refreshUi() {
+        panelExtract.visibility = if (currentTab == 0) View.VISIBLE else View.GONE
+        panelEdit.visibility = if (currentTab == 1) View.VISIBLE else View.GONE
+        panelRemux.visibility = if (currentTab == 2) View.VISIBLE else View.GONE
+
+        btnUndo.isEnabled = undoStack.isNotEmpty()
+        btnRedo.isEnabled = redoStack.isNotEmpty()
+
+        val activeName = activeAudioPath?.substringAfterLast('/') ?: "none"
+        txtActiveAudio.text = "Extracted file name: $activeName"
+        txtRemuxSummary.text = "Original: ${cachedVideoPath ?: "none"}\nEdited audio: $activeName"
+
+        btnSecondaryAction.visibility = View.GONE
+
+        when (currentTab) {
+            0 -> {
+                btnPrimaryAction.visibility = View.VISIBLE
+                editActionBar.visibility = View.GONE
+                btnPrimaryAction.text = when {
+                    selectedVideoUri == null -> "Pick video"
+                    extractedWavPath == null -> "Extract"
+                    else -> "Go to edit"
+                }
+            }
+            1 -> {
+                btnPrimaryAction.visibility = View.GONE
+                editActionBar.visibility = View.VISIBLE
+                btnApplyAction.isEnabled = true
+                btnGoToRemuxAction.isEnabled = true
+                btnSaveAudioAction.isEnabled = true
+            }
+            2 -> {
+                btnPrimaryAction.visibility = View.VISIBLE
+                editActionBar.visibility = View.GONE
+                btnPrimaryAction.text = "Go to Re-mux"
+            }
+        }
+    }
+
 
     private fun runCacheAndExtractStub() {
         val uri = selectedVideoUri ?: return
