@@ -1,5 +1,7 @@
 package com.example.avworkshop
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -457,6 +459,72 @@ class MainActivity : AppCompatActivity() {
         txtStatus.text = "Redid: ${next.label}"
     }
 
+    private fun actionButtonTint(): ColorStateList {
+        val states = arrayOf(
+            intArrayOf(android.R.attr.state_pressed),
+            intArrayOf(-android.R.attr.state_enabled),
+            intArrayOf()
+        )
+        val colors = intArrayOf(
+            Color.parseColor("#1B4332"),
+            Color.parseColor("#E5ECF2"),
+            Color.parseColor("#EEF3F8")
+        )
+        return ColorStateList(states, colors)
+    }
+
+    private fun tabButtonTint(selected: Boolean): ColorStateList {
+        val bg = if (selected) "#1B4332" else "#DCE3EC"
+        val states = arrayOf(
+            intArrayOf(android.R.attr.state_pressed),
+            intArrayOf()
+        )
+        val colors = intArrayOf(
+            Color.parseColor("#1B4332"),
+            Color.parseColor(bg)
+        )
+        return ColorStateList(states, colors)
+    }
+
+    private fun applyButtonStyles() {
+        val actionButtons = listOf(
+            btnUndo, btnRedo, btnPrimaryAction,
+            btnApplyAction, btnGoToRemuxAction, btnSaveAudioAction, btnSecondaryAction,
+            findViewById<Button>(R.id.btnGroupReduction),
+            findViewById<Button>(R.id.btnGroupCompEq),
+            findViewById<Button>(R.id.btnToolNoiseReduction),
+            findViewById<Button>(R.id.btnToolClickRemoval),
+            btnSampleNoise, btnSelectAgain, btnFullClip,
+            findViewById<Button>(R.id.btnOptEq),
+            findViewById<Button>(R.id.btnOptDeEsser),
+            findViewById<Button>(R.id.btnOptCompressor),
+            findViewById<Button>(R.id.btnOptNormalizer),
+            findViewById<Button>(R.id.btnPlayOriginal),
+            findViewById<Button>(R.id.btnPlayEdited)
+        )
+
+        val actionTint = actionButtonTint()
+        val actionText = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+            intArrayOf(Color.WHITE, Color.parseColor("#16222C"))
+        )
+
+        for (btn in actionButtons) {
+            btn.stateListAnimator = null
+            ViewCompat.setBackgroundTintList(btn, actionTint)
+            btn.setTextColor(actionText)
+        }
+
+        val tabs = listOf(tabExtract, tabEdit, tabRemux)
+        tabs.forEachIndexed { idx, tab ->
+            val isSelected = (idx == currentTab)
+            tab.isSelected = isSelected
+            tab.stateListAnimator = null
+            ViewCompat.setBackgroundTintList(tab, tabButtonTint(isSelected))
+            tab.setTextColor(if (isSelected) Color.WHITE else Color.parseColor("#16222C"))
+        }
+    }
+
     private fun refreshUi() {
         tabExtract.isSelected = currentTab == 0
         tabEdit.isSelected = currentTab == 1
@@ -498,5 +566,7 @@ class MainActivity : AppCompatActivity() {
                 btnPrimaryAction.text = "Re-mux"
             }
         }
+
+        applyButtonStyles()
     }
 }
