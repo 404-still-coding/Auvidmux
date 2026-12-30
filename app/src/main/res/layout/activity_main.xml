@@ -17,7 +17,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Extract" />
+            android:background="@drawable/bg_tab_button"
+            android:backgroundTint="@null"
+            android:text="Extract"
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
 
         <Button
             android:id="@+id/tabEdit"
@@ -25,7 +29,11 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Edit" />
+            android:background="@drawable/bg_tab_button"
+            android:backgroundTint="@null"
+            android:text="Edit"
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
 
         <Button
             android:id="@+id/tabRemux"
@@ -33,7 +41,11 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Re-mux" />
+            android:background="@drawable/bg_tab_button"
+            android:backgroundTint="@null"
+            android:text="Re-mux"
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
     </LinearLayout>
 
     <!-- Undo / Redo bar -->
@@ -45,20 +57,26 @@
 
         <Button
             android:id="@+id/btnUndo"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Undo" />
+            android:background="@drawable/bg_action_button"
+            android:backgroundTint="@null"
+            android:text="Undo"
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
 
         <Button
             android:id="@+id/btnRedo"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="Redo" />
+            android:background="@drawable/bg_action_button"
+            android:backgroundTint="@null"
+            android:text="Redo"
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
     </LinearLayout>
 
     <!-- Middle workspace -->
@@ -116,7 +134,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Reduction &amp; removal" />
+                        android:background="@drawable/bg_action_button"
+                        android:backgroundTint="@null"
+                        android:text="Reduction &amp; removal"
+                        android:textAllCaps="false"
+                        android:textColor="@drawable/bg_button_text_color" />
 
                     <Button
                         android:id="@+id/btnGroupCompEq"
@@ -124,7 +146,11 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="Compression &amp; EQ" />
+                        android:background="@drawable/bg_action_button"
+                        android:backgroundTint="@null"
+                        android:text="Compression &amp; EQ"
+                        android:textAllCaps="false"
+                        android:textColor="@drawable/bg_button_text_color" />
                 </LinearLayout>
 
                 <TextView
@@ -132,8 +158,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:textStyle="bold"
-                    android:text="Extracted file name: none" />
+                    android:text="Extracted file name: none"
+                    android:textStyle="bold" />
 
                 <!-- Reduction & removal sub-menu -->
                 <LinearLayout
@@ -150,20 +176,26 @@
 
                         <Button
                             android:id="@+id/btnToolNoiseReduction"
-                            style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Noise Reduction" />
+                            android:background="@drawable/bg_action_button"
+                            android:backgroundTint="@null"
+                            android:text="Noise reduction"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_button_text_color" />
 
                         <Button
                             android:id="@+id/btnToolClickRemoval"
-                            style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="Click/Pop Removal" />
+                            android:background="@drawable/bg_action_button"
+                            android:backgroundTint="@null"
+                            android:text="Click/pop removal"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_button_text_color" />
                     </LinearLayout>
 
                     <TextView
@@ -171,7 +203,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Select Noise Reduction or Click/Pop Removal." />
+                        android:text="Select Noise reduction or Click/pop removal." />
 
                     <com.google.android.material.slider.RangeSlider
                         android:id="@+id/noiseProfileRange"
@@ -200,7 +232,11 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_action_button"
+                            android:backgroundTint="@null"
                             android:text="Sample"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_button_text_color"
                             android:visibility="gone" />
 
                         <Button
@@ -208,7 +244,11 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_action_button"
+                            android:backgroundTint="@null"
                             android:text="Select again"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_button_text_color"
                             android:visibility="gone" />
 
                         <Button
@@ -217,7 +257,11 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_action_button"
+                            android:backgroundTint="@null"
                             android:text="Full clip"
+                            android:textAllCaps="false"
+                            android:textColor="@drawable/bg_button_text_color"
                             android:visibility="gone" />
                     </LinearLayout>
 
@@ -244,25 +288,44 @@
                         android:id="@+id/btnOptEq"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Equalizer (Full Spectrum)" />
+                        android:background="@drawable/bg_action_button"
+                        android:backgroundTint="@null"
+                        android:text="Equalizer (Full spectrum)"
+                        android:textAllCaps="false"
+                        android:textColor="@drawable/bg_button_text_color" />
 
                     <Button
                         android:id="@+id/btnOptDeEsser"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="De-esser" />
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_action_button"
+                        android:backgroundTint="@null"
+                        android:text="De-esser"
+                        android:textAllCaps="false"
+                        android:textColor="@drawable/bg_button_text_color" />
 
                     <Button
                         android:id="@+id/btnOptCompressor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Compressor" />
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_action_button"
+                        android:backgroundTint="@null"
+                        android:text="Compressor"
+                        android:textAllCaps="false"
+                        android:textColor="@drawable/bg_button_text_color" />
 
                     <Button
                         android:id="@+id/btnOptNormalizer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Normalizer (YouTube -14 LUFS)" />
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_action_button"
+                        android:backgroundTint="@null"
+                        android:text="Normalizer (YouTube -14 LUFS)"
+                        android:textAllCaps="false"
+                        android:textColor="@drawable/bg_button_text_color" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -286,14 +349,22 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Play Video (Original Audio)" />
+                    android:background="@drawable/bg_action_button"
+                    android:backgroundTint="@null"
+                    android:text="Play video (Original audio)"
+                    android:textAllCaps="false"
+                    android:textColor="@drawable/bg_button_text_color" />
 
                 <Button
                     android:id="@+id/btnPlayEdited"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Play Edited Audio Track" />
+                    android:background="@drawable/bg_action_button"
+                    android:backgroundTint="@null"
+                    android:text="Play edited audio track"
+                    android:textAllCaps="false"
+                    android:textColor="@drawable/bg_button_text_color" />
 
                 <ProgressBar
                     android:id="@+id/progressRemux"
@@ -312,8 +383,11 @@
         android:id="@+id/btnPrimaryAction"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_action_button"
+        android:backgroundTint="@null"
         android:text="Pick video"
-        android:textAllCaps="false" />
+        android:textAllCaps="false"
+        android:textColor="@drawable/bg_button_text_color" />
 
     <!-- 3-button edit bar: Apply, Go to Re-mux, Save audio -->
     <LinearLayout
@@ -328,37 +402,46 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:background="@drawable/bg_action_button"
+            android:backgroundTint="@null"
             android:text="Apply"
-            android:textAllCaps="false" />
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
 
         <Button
             android:id="@+id/btnGoToRemuxAction"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_action_button"
+            android:backgroundTint="@null"
             android:text="Go to Re-mux"
-            android:textAllCaps="false" />
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
 
         <Button
             android:id="@+id/btnSaveAudioAction"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_action_button"
+            android:backgroundTint="@null"
             android:text="Save audio"
-            android:textAllCaps="false" />
+            android:textAllCaps="false"
+            android:textColor="@drawable/bg_button_text_color" />
     </LinearLayout>
 
     <Button
         android:id="@+id/btnSecondaryAction"
-        style="?attr/materialButtonOutlinedStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
+        android:background="@drawable/bg_action_button"
+        android:backgroundTint="@null"
         android:textAllCaps="false"
+        android:textColor="@drawable/bg_button_text_color"
         android:visibility="gone" />
 
     <TextView
@@ -368,4 +451,3 @@
         android:layout_marginTop="8dp"
         android:text="Ready" />
 </LinearLayout>
-
