@@ -264,7 +264,7 @@ class MainActivity : AppCompatActivity() {
                     switchTab(1)
                 }
             }
-                        2 -> {
+         2 -> {
                 AlertDialog.Builder(this)
                     .setMessage("This action will replace original audio with edited audio. Proceed?")
                     .setPositiveButton("Yes") { _, _ ->
